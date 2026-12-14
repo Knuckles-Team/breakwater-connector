@@ -1,0 +1,251 @@
+name: breakwater
+summary: 'Ocean and water hazards: NDBC buoy observations, USGS river gauges (legacy water services and
+  the modern OGC water data API), NOAA CO-OPS tides and predictions, FEMA National Flood Hazard Layer
+  zones and base flood elevations, and NHC active storm tracks. Rainfall frequency (NOAA Atlas 14 / HDSC),
+  storm surge, tsunami and Argo floats are documented pending sources. Read-only, keyless.'
+description: Reads ocean and water hazard data from NDBC buoys, USGS river gauges, NOAA CO-OPS tides,
+  FEMA flood zones and NHC storm tracks.
+kind: rest
+upstreams:
+- prefix: ndbc
+  auth: none
+  base_url_env: BREAKWATER_NDBC_BASE_URL
+  record:
+    class: NdbcObservation
+    parent: Observation
+  operations:
+  - name: latest_obs
+    method: GET
+    path: /data/latest_obs/latest_obs.txt
+    summary: Latest observations from every active station.
+  - name: active_stations
+    method: GET
+    path: /activestations.xml
+    summary: Active station list as XML.
+  - name: station_metadata
+    method: GET
+    path: /metadata/stationmetadata.xml
+    summary: Station metadata as XML.
+  - name: realtime_station
+    method: GET
+    path: /data/realtime2/{station}.txt
+    summary: Realtime data for one station (last 45 days).
+- prefix: usgs_water
+  auth: none
+  base_url_env: BREAKWATER_USGS_BASE_URL
+  record:
+    class: UsgsWaterObservation
+    parent: Observation
+  operations:
+  - name: instantaneous_values
+    method: GET
+    path: /nwis/iv/
+    summary: Near-real-time water measurements.
+    query:
+    - format
+    - sites
+    - parameterCd
+    - bBox
+    - startDT
+    - endDT
+  - name: daily_values
+    method: GET
+    path: /nwis/dv/
+    summary: Historical daily values.
+    query:
+    - format
+    - sites
+    - parameterCd
+    - startDT
+    - endDT
+  - name: site_service
+    method: GET
+    path: /nwis/site/
+    summary: Monitoring site metadata.
+    query:
+    - format
+    - bBox
+    - stateCd
+    - countyCd
+    - parameterCd
+  - name: statistics
+    method: GET
+    path: /nwis/stat/
+    summary: Daily, monthly and annual statistics.
+    query:
+    - format
+    - sites
+    - parameterCd
+    - statisticCd
+- prefix: usgs_water_api
+  auth: none
+  base_url_env: BREAKWATER_USGS_API_BASE_URL
+  record:
+    class: UsgsOgcFeature
+    parent: Observation
+  operations:
+  - name: ogc_landing
+    method: GET
+    path: /ogcapi/v1/
+    summary: OGC API landing page.
+  - name: ogc_collections
+    method: GET
+    path: /ogcapi/v1/collections
+    summary: OGC API collections.
+  - name: continuous_items
+    method: GET
+    path: /ogcapi/v1/collections/continuous/items
+    summary: Continuous (real-time) observations.
+    query:
+    - limit?:integer
+    - offset?:integer
+    - bbox?:string
+    - datetime?:string
+    - parameter_code?:string
+    - monitoring_location_id?:string
+    - api_key?:string
+  - name: daily_items
+    method: GET
+    path: /ogcapi/v1/collections/daily/items
+    summary: Daily value observations.
+    query:
+    - limit?:integer
+    - offset?:integer
+    - bbox?:string
+    - datetime?:string
+    - parameter_code?:string
+    - monitoring_location_id?:string
+    - api_key?:string
+  - name: monitoring_locations
+    method: GET
+    path: /ogcapi/v1/collections/monitoring-locations/items
+    summary: Monitoring location metadata.
+    query:
+    - limit?:integer
+    - offset?:integer
+    - bbox?:string
+    - site_type?:string
+    - id?:string
+    - q?:string
+    - api_key?:string
+  - name: time_series_metadata
+    method: GET
+    path: /ogcapi/v1/collections/time-series-metadata/items
+    summary: Time series metadata.
+- prefix: tides
+  auth: none
+  base_url_env: BREAKWATER_TIDES_BASE_URL
+  record:
+    class: TideObservation
+    parent: Observation
+  operations:
+  - name: datagetter
+    method: GET
+    path: /api/datagetter
+    summary: CO-OPS observations and predictions; product selects water_level, predictions, hourly_height,
+      daily_max_min, currents, currents_predictions, visibility, wind.
+    query:
+    - product
+    - station
+    - begin_date
+    - end_date
+    - datum
+    - time_zone
+    - units
+    - format
+- prefix: fema_nfhl
+  auth: none
+  base_url_env: BREAKWATER_FEMA_BASE_URL
+  record:
+    class: FloodHazardArea
+    parent: Region
+  operations:
+  - name: flood_boundary_query
+    method: GET
+    path: /arcgis/rest/services/public/NFHL/MapServer/27/query
+    summary: Flood hazard boundary features (NFHL layer 27).
+    query:
+    - where
+    - geometry
+    - geometryType
+    - spatialRel
+    - outSR
+    - inSR
+    - returnGeometry
+    - returnCountOnly
+    - f
+  - name: bfe_query
+    method: GET
+    path: /arcgis/rest/services/public/NFHL/MapServer/16/query
+    summary: Base flood elevation features (NFHL layer 16).
+    query:
+    - where
+    - geometry
+    - geometryType
+    - spatialRel
+    - outSR
+    - inSR
+    - returnGeometry
+    - returnCountOnly
+    - f
+- prefix: nhc
+  auth: none
+  base_url_env: BREAKWATER_NHC_BASE_URL
+  record:
+    class: StormTrack
+    parent: Event
+  operations:
+  - name: current_storms
+    method: GET
+    path: /CurrentStorms.json
+    summary: Currently active named storms.
+joins:
+- question: Which parcels and communities fall in the flood hazard zones and storm tracks that breakwater
+    monitors?
+  connectors:
+  - deedline-connector
+  - townsquare-connector
+  keys: NFHL FIRM panel and zone codes to parcel geography; storm names to community alerts
+  owl: FloodHazardArea floodZoneRegion core:Region
+  properties:
+  - name: floodZoneRegion
+    domain: FloodHazardArea
+    range: Region
+  shacl: every flood hazard area names the region it covers
+  uql: SELECT ?f ?r WHERE { ?f a bw:FloodHazardArea ; bw:floodZoneRegion ?r }
+- question: Which breakwater observations and flood zones overlap the species ranges and wetlands that
+    fieldguide and stratigraph map?
+  connectors:
+  - fieldguide-connector
+  - stratigraph-connector
+  keys: gauge and buoy coordinates to species range and wetland polygons
+  owl: NdbcObservation observationPlace core:Place; UsgsWaterObservation gaugeRegion core:Region; TideObservation
+    tideStationPlace core:Place
+  properties:
+  - name: observationPlace
+    domain: NdbcObservation
+    range: Place
+  - name: gaugeRegion
+    domain: UsgsWaterObservation
+    range: Region
+  - name: tideStationPlace
+    domain: TideObservation
+    range: Place
+  shacl: every observation names a place; every gauge names a region
+  uql: SELECT ?o ?p WHERE { ?o a bw:NdbcObservation ; bw:observationPlace ?p }
+- question: Which breakwater gauges and storm tracks correspond to the utility and groundwater records
+    that utilityline holds for the same watershed?
+  connectors:
+  - utilityline-connector
+  - fieldguide-connector
+  keys: OGC feature ids and storm names to watershed utilities and species ranges
+  owl: UsgsOgcFeature ogcFeatureRegion core:Region; StormTrack stormEventTrack core:Incident
+  properties:
+  - name: ogcFeatureRegion
+    domain: UsgsOgcFeature
+    range: Region
+  - name: stormEventTrack
+    domain: StormTrack
+    range: https://knuckles-team.github.io/ontology/core#Incident
+  shacl: every OGC feature names a region; every storm track names an incident
+  uql: SELECT ?g ?r WHERE { ?g a bw:UsgsOgcFeature ; bw:ogcFeatureRegion ?r }
