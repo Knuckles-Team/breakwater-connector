@@ -3,9 +3,12 @@
 from scion_sdk.auth.declare import NoAuth, client_factory
 
 from .api_client import (
+    Atlas14Api,
     FemaNfhlApi,
+    IbtracsApi,
     NdbcApi,
     NhcApi,
+    SurgeApi,
     TidesApi,
     UsgsWaterApi,
     UsgsWaterApiApi,
@@ -57,6 +60,27 @@ _nhc_http = client_factory(
     delegation=True,
 )
 
+_surge_http = client_factory(
+    url_env="BREAKWATER_SURGE_BASE_URL",
+    auth=NoAuth(),
+    tls="surge",
+    delegation=True,
+)
+
+_ibtracs_http = client_factory(
+    url_env="BREAKWATER_IBTRACS_BASE_URL",
+    auth=NoAuth(),
+    tls="ibtracs",
+    delegation=True,
+)
+
+_atlas14_http = client_factory(
+    url_env="BREAKWATER_ATLAS14_BASE_URL",
+    auth=NoAuth(),
+    tls="atlas14",
+    delegation=True,
+)
+
 
 def get_ndbc_client() -> NdbcApi:
     """Return the ndbc client over the SDK-governed HTTP client."""
@@ -86,3 +110,18 @@ def get_fema_nfhl_client() -> FemaNfhlApi:
 def get_nhc_client() -> NhcApi:
     """Return the nhc client over the SDK-governed HTTP client."""
     return NhcApi(_nhc_http())
+
+
+def get_surge_client() -> SurgeApi:
+    """Return the surge client over the SDK-governed HTTP client."""
+    return SurgeApi(_surge_http())
+
+
+def get_ibtracs_client() -> IbtracsApi:
+    """Return the ibtracs client over the SDK-governed HTTP client."""
+    return IbtracsApi(_ibtracs_http())
+
+
+def get_atlas14_client() -> Atlas14Api:
+    """Return the atlas14 client over the SDK-governed HTTP client."""
+    return Atlas14Api(_atlas14_http())

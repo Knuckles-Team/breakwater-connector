@@ -37,6 +37,21 @@
     rdfs:label "Storm Track" ;
     rdfs:comment "A storm track record the connector serves." .
 
+:StormSurgeHazard a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Storm Surge Hazard" ;
+    rdfs:comment "A storm surge hazard record the connector serves." .
+
+:StormTrackPoint a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Storm Track Point" ;
+    rdfs:comment "A storm track point record the connector serves." .
+
+:RainfallFrequency a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Rainfall Frequency" ;
+    rdfs:comment "A rainfall frequency record the connector serves." .
+
 :floodZoneRegion a owl:ObjectProperty ;
     rdfs:label "flood zone region" ;
     rdfs:comment "Links a flood hazard area to the region it joins on." ;
@@ -72,3 +87,21 @@
     rdfs:comment "Links a storm track to the incident it joins on." ;
     rdfs:domain :StormTrack ;
     rdfs:range core:Incident .
+
+:surgeHazardRegion a owl:ObjectProperty ;
+    rdfs:label "surge hazard region" ;
+    rdfs:comment "Links a storm surge hazard to the region it joins on." ;
+    rdfs:domain :StormSurgeHazard ;
+    rdfs:range core:Region .
+
+:trackPointPlace a owl:ObjectProperty ;
+    rdfs:label "track point place" ;
+    rdfs:comment "Links a storm track point to the place it joins on." ;
+    rdfs:domain :StormTrackPoint ;
+    rdfs:range core:Place .
+
+:rainfallPlace a owl:ObjectProperty ;
+    rdfs:label "rainfall place" ;
+    rdfs:comment "Links a rainfall frequency to the place it joins on." ;
+    rdfs:domain :RainfallFrequency ;
+    rdfs:range core:Place .

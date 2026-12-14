@@ -25,5 +25,5 @@ this repository copies none of them.
 
 ## Row test entries
 
-- `CONN-BREAKWATER-CONNECTOR-R004`: `tests/test_api_client.py::test_rainfall_and_surge_operations_call_their_endpoints` (planned): each new operation calls its endpoint with the declared query and a blocked surface refuses UPSTREAM_UNAVAILABLE.
-- `CONN-BREAKWATER-CONNECTOR-R005`: `tests/test_api_client.py::test_storm_track_history_calls_its_endpoint` (planned): the history operation calls its endpoint with the storm identifier and an empty identifier refuses before any request.
+- `CONN-BREAKWATER-CONNECTOR-R004`: `tests/test_hazard_reads.py::test_rainfall_operation_calls_its_endpoint_and_returns_the_table_text` and `tests/test_hazard_reads.py::test_surge_operation_calls_its_endpoint_and_returns_the_polygons`: each new operation calls its endpoint with the declared query and a blocked surface refuses UPSTREAM_UNAVAILABLE.
+- `CONN-BREAKWATER-CONNECTOR-R005`: `tests/test_hazard_reads.py::test_storm_track_history_calls_its_endpoint_with_the_storm_identifier`: the history operation calls its endpoint with the storm identifier and an empty identifier refuses before any request.

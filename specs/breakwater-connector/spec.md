@@ -85,3 +85,16 @@ The join properties the ontology declares for this question:
 
 - `:ogcFeatureRegion` joins `:UsgsOgcFeature` onto the declared core class `core:Region`.
 - `:stormEventTrack` joins `:StormTrack` onto the declared core class `core:Incident`.
+
+### CQ-4 Which storm surge hazard polygons and storm track points reach the parcels and communities that deedline and townsquare catalog?
+
+- Join keys: surge polygon geometry and track point coordinates to parcel and community geography
+- OWL: StormSurgeHazard surgeHazardRegion core:Region; StormTrackPoint trackPointPlace core:Place; RainfallFrequency rainfallPlace core:Place
+- SHACL: every surge hazard names the region it covers; every track point names a place; every rainfall frequency table names a place
+- UQL: SELECT ?h ?r WHERE { ?h a bw:StormSurgeHazard ; bw:surgeHazardRegion ?r }
+
+The join properties the ontology declares for this question:
+
+- `:surgeHazardRegion` joins `:StormSurgeHazard` onto the declared core class `core:Region`.
+- `:trackPointPlace` joins `:StormTrackPoint` onto the declared core class `core:Place`.
+- `:rainfallPlace` joins `:RainfallFrequency` onto the declared core class `core:Place`.

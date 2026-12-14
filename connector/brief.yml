@@ -199,6 +199,75 @@ upstreams:
     method: GET
     path: /CurrentStorms.json
     summary: Currently active named storms.
+- prefix: surge
+  auth: none
+  base_url_env: BREAKWATER_SURGE_BASE_URL
+  record:
+    class: StormSurgeHazard
+    parent: Observation
+  operations:
+  - name: surge_hazard_query
+    method: GET
+    path: /tropical/rest/services/tropical/StormSurgeRisk/MapServer/{layer}/query
+    summary: Storm surge hazard polygons of one StormSurgeRisk map layer (a hurricane category footprint)
+      for a bounding box, with the surge height bounds per polygon.
+    query:
+    - where
+    - geometry
+    - geometryType
+    - spatialRel
+    - inSR
+    - outFields
+    - returnGeometry
+    - f
+- prefix: ibtracs
+  auth: none
+  base_url_env: BREAKWATER_IBTRACS_BASE_URL
+  record:
+    class: StormTrackPoint
+    parent: Observation
+  operations:
+  - name: storm_track_history
+    method: GET
+    path: /arcgis/rest/services/cdo/IBTrACS/MapServer/{layer}/query
+    summary: Best-track points of a storm (where SID) or a season (where SEASON) in time order, with wind
+      speed and the distance to land fields.
+    query:
+    - where
+    - outFields
+    - orderByFields
+    - resultOffset
+    - resultRecordCount
+    - f
+  - name: storm_season_index
+    method: GET
+    path: /arcgis/rest/services/cdo/IBTrACS/MapServer/{layer}/query
+    summary: Distinct storm identifiers and names of one season.
+    query:
+    - where
+    - outFields
+    - returnDistinctValues
+    - orderByFields
+    - f
+- prefix: atlas14
+  auth: none
+  base_url_env: BREAKWATER_ATLAS14_BASE_URL
+  record:
+    class: RainfallFrequency
+    parent: Observation
+  operations:
+  - name: rainfall_frequency
+    method: GET
+    path: /cgi-bin/hdsc/new/fe_text_mean.csv
+    summary: Point precipitation frequency table (depth by duration and return period) for a latitude
+      and longitude.
+    query:
+    - lat
+    - lon
+    - data
+    - units
+    - series
+    content_type: text/plain
 joins:
 - question: Which parcels and communities fall in the flood hazard zones and storm tracks that breakwater
     monitors?
@@ -249,3 +318,24 @@ joins:
     range: https://knuckles-team.github.io/ontology/core#Incident
   shacl: every OGC feature names a region; every storm track names an incident
   uql: SELECT ?g ?r WHERE { ?g a bw:UsgsOgcFeature ; bw:ogcFeatureRegion ?r }
+- question: Which storm surge hazard polygons and storm track points reach the parcels and communities
+    that deedline and townsquare catalog?
+  connectors:
+  - deedline-connector
+  - townsquare-connector
+  keys: surge polygon geometry and track point coordinates to parcel and community geography
+  owl: StormSurgeHazard surgeHazardRegion core:Region; StormTrackPoint trackPointPlace core:Place; RainfallFrequency
+    rainfallPlace core:Place
+  properties:
+  - name: surgeHazardRegion
+    domain: StormSurgeHazard
+    range: Region
+  - name: trackPointPlace
+    domain: StormTrackPoint
+    range: Place
+  - name: rainfallPlace
+    domain: RainfallFrequency
+    range: Place
+  shacl: every surge hazard names the region it covers; every track point names a place; every rainfall
+    frequency table names a place
+  uql: SELECT ?h ?r WHERE { ?h a bw:StormSurgeHazard ; bw:surgeHazardRegion ?r }

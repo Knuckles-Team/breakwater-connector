@@ -21,7 +21,12 @@ def _result(response: Any) -> dict[str, Any]:
     return response.json() if getattr(response, "content", b"") else {}
 
 
-def _send(call: Any, *args: Any, **kwargs: Any) -> dict[str, Any]:
+def _text(response: Any) -> dict[str, Any]:
+    """The plain-text body, as the one `text` field."""
+    return {"text": response.text}
+
+
+def _send(call: Any, *args: Any, decode: Any = None, **kwargs: Any) -> dict[str, Any]:
     """One request: transport failures and error replies become the typed refusals."""
     try:
         response = call(*args, **kwargs)
@@ -39,7 +44,7 @@ def _send(call: Any, *args: Any, **kwargs: Any) -> dict[str, Any]:
         raise RefusalError("NOT_FOUND", "no record has the id")
     if response.status_code in (400, 422):
         raise RefusalError("INVALID_ARGUMENT", "the upstream refused the arguments")
-    return _result(response)
+    return (decode or _result)(response)
 
 
 def _require_id(value: Any, name: str = "id") -> None:
@@ -408,4 +413,126 @@ class NhcApi:
         return _send(
             self._http.get,
             "/CurrentStorms.json",
+        )
+
+
+class SurgeApi:
+    """One method per Breakwater Surge API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def surge_hazard_query(
+        self,
+        layer: str,
+        where: str | None = None,
+        geometry: str | None = None,
+        geometry_type: str | None = None,
+        spatial_rel: str | None = None,
+        in_sr: str | None = None,
+        out_fields: str | None = None,
+        return_geometry: str | None = None,
+        f: str | None = None,
+    ) -> dict[str, Any]:
+        """GET /tropical/rest/services/tropical/StormSurgeRisk/MapServer/{layer}/query: Storm surge hazard polygons of one StormSurgeRisk map layer (a hurricane category footprint) for a bounding box, with the surge height bounds per polygon."""
+        _require_id(layer, "layer")
+        return _send(
+            self._http.get,
+            f"/tropical/rest/services/tropical/StormSurgeRisk/MapServer/{layer}/query",
+            params=_compact(
+                {
+                    "where": where,
+                    "geometry": geometry,
+                    "geometryType": geometry_type,
+                    "spatialRel": spatial_rel,
+                    "inSR": in_sr,
+                    "outFields": out_fields,
+                    "returnGeometry": return_geometry,
+                    "f": f,
+                }
+            ),
+        )
+
+
+class IbtracsApi:
+    """One method per Breakwater Ibtracs API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def storm_track_history(
+        self,
+        layer: str,
+        where: str | None = None,
+        out_fields: str | None = None,
+        order_by_fields: str | None = None,
+        result_offset: str | None = None,
+        result_record_count: str | None = None,
+        f: str | None = None,
+    ) -> dict[str, Any]:
+        """GET /arcgis/rest/services/cdo/IBTrACS/MapServer/{layer}/query: Best-track points of a storm (where SID) or a season (where SEASON) in time order, with wind speed and the distance to land fields."""
+        _require_id(layer, "layer")
+        return _send(
+            self._http.get,
+            f"/arcgis/rest/services/cdo/IBTrACS/MapServer/{layer}/query",
+            params=_compact(
+                {
+                    "where": where,
+                    "outFields": out_fields,
+                    "orderByFields": order_by_fields,
+                    "resultOffset": result_offset,
+                    "resultRecordCount": result_record_count,
+                    "f": f,
+                }
+            ),
+        )
+
+    def storm_season_index(
+        self,
+        layer: str,
+        where: str | None = None,
+        out_fields: str | None = None,
+        return_distinct_values: str | None = None,
+        order_by_fields: str | None = None,
+        f: str | None = None,
+    ) -> dict[str, Any]:
+        """GET /arcgis/rest/services/cdo/IBTrACS/MapServer/{layer}/query: Distinct storm identifiers and names of one season."""
+        _require_id(layer, "layer")
+        return _send(
+            self._http.get,
+            f"/arcgis/rest/services/cdo/IBTrACS/MapServer/{layer}/query",
+            params=_compact(
+                {
+                    "where": where,
+                    "outFields": out_fields,
+                    "returnDistinctValues": return_distinct_values,
+                    "orderByFields": order_by_fields,
+                    "f": f,
+                }
+            ),
+        )
+
+
+class Atlas14Api:
+    """One method per Breakwater Atlas14 API operation."""
+
+    def __init__(self, http: Any) -> None:
+        self._http = http
+
+    def rainfall_frequency(
+        self,
+        lat: str | None = None,
+        lon: str | None = None,
+        data: str | None = None,
+        units: str | None = None,
+        series: str | None = None,
+    ) -> dict[str, Any]:
+        """GET /cgi-bin/hdsc/new/fe_text_mean.csv: Point precipitation frequency table (depth by duration and return period) for a latitude and longitude."""
+        return _send(
+            self._http.get,
+            "/cgi-bin/hdsc/new/fe_text_mean.csv",
+            params=_compact(
+                {"lat": lat, "lon": lon, "data": data, "units": units, "series": series}
+            ),
+            decode=_text,
         )

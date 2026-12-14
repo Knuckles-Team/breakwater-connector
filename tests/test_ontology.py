@@ -18,6 +18,9 @@ JOINS = (
     ("tideStationPlace", "Place"),
     ("ogcFeatureRegion", "Region"),
     ("stormEventTrack", "Incident"),
+    ("surgeHazardRegion", "Region"),
+    ("trackPointPlace", "Place"),
+    ("rainfallPlace", "Place"),
 )
 
 

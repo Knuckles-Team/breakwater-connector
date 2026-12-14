@@ -7,9 +7,12 @@ import pytest
 from scion_sdk.exceptions import RefusalError
 
 from breakwater_connector.api_client import (
+    Atlas14Api,
     FemaNfhlApi,
+    IbtracsApi,
     NdbcApi,
     NhcApi,
+    SurgeApi,
     TidesApi,
     UsgsWaterApi,
     UsgsWaterApiApi,
@@ -278,6 +281,89 @@ OPERATIONS = (
         None,
     ),
     (NhcApi, "current_storms", "get", "/CurrentStorms.json", {}, {}, None),
+    (
+        SurgeApi,
+        "surge_hazard_query",
+        "get",
+        "/tropical/rest/services/tropical/StormSurgeRisk/MapServer/1/query",
+        {
+            "layer": "1",
+            "where": "x",
+            "geometry": "x",
+            "geometry_type": "x",
+            "spatial_rel": "x",
+            "in_sr": "x",
+            "out_fields": "x",
+            "return_geometry": "x",
+            "f": "x",
+        },
+        {
+            "where": "x",
+            "geometry": "x",
+            "geometryType": "x",
+            "spatialRel": "x",
+            "inSR": "x",
+            "outFields": "x",
+            "returnGeometry": "x",
+            "f": "x",
+        },
+        None,
+    ),
+    (
+        IbtracsApi,
+        "storm_track_history",
+        "get",
+        "/arcgis/rest/services/cdo/IBTrACS/MapServer/1/query",
+        {
+            "layer": "1",
+            "where": "x",
+            "out_fields": "x",
+            "order_by_fields": "x",
+            "result_offset": "x",
+            "result_record_count": "x",
+            "f": "x",
+        },
+        {
+            "where": "x",
+            "outFields": "x",
+            "orderByFields": "x",
+            "resultOffset": "x",
+            "resultRecordCount": "x",
+            "f": "x",
+        },
+        None,
+    ),
+    (
+        IbtracsApi,
+        "storm_season_index",
+        "get",
+        "/arcgis/rest/services/cdo/IBTrACS/MapServer/1/query",
+        {
+            "layer": "1",
+            "where": "x",
+            "out_fields": "x",
+            "return_distinct_values": "x",
+            "order_by_fields": "x",
+            "f": "x",
+        },
+        {
+            "where": "x",
+            "outFields": "x",
+            "returnDistinctValues": "x",
+            "orderByFields": "x",
+            "f": "x",
+        },
+        None,
+    ),
+    (
+        Atlas14Api,
+        "rainfall_frequency",
+        "get",
+        "/cgi-bin/hdsc/new/fe_text_mean.csv",
+        {"lat": "x", "lon": "x", "data": "x", "units": "x", "series": "x"},
+        {"lat": "x", "lon": "x", "data": "x", "units": "x", "series": "x"},
+        None,
+    ),
 )
 
 # (status, refusal code) an error reply maps to
@@ -358,7 +444,49 @@ def test_every_contract_step_declares_its_refusals():
 
 
 # (client class, method, arguments with the path argument empty)
-GUARDED = ((NdbcApi, "realtime_station", {"station": ""}),)
+GUARDED = (
+    (NdbcApi, "realtime_station", {"station": ""}),
+    (
+        SurgeApi,
+        "surge_hazard_query",
+        {
+            "layer": "",
+            "where": "x",
+            "geometry": "x",
+            "geometry_type": "x",
+            "spatial_rel": "x",
+            "in_sr": "x",
+            "out_fields": "x",
+            "return_geometry": "x",
+            "f": "x",
+        },
+    ),
+    (
+        IbtracsApi,
+        "storm_track_history",
+        {
+            "layer": "",
+            "where": "x",
+            "out_fields": "x",
+            "order_by_fields": "x",
+            "result_offset": "x",
+            "result_record_count": "x",
+            "f": "x",
+        },
+    ),
+    (
+        IbtracsApi,
+        "storm_season_index",
+        {
+            "layer": "",
+            "where": "x",
+            "out_fields": "x",
+            "return_distinct_values": "x",
+            "order_by_fields": "x",
+            "f": "x",
+        },
+    ),
+)
 
 
 # spec: CONN-BREAKWATER-CONNECTOR-R002

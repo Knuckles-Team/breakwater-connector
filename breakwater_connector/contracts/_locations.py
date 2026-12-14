@@ -45,4 +45,25 @@ LOCATIONS = (
         "nhc_current_storms",
         federation_key="id",
     ),
+    DataLocation(
+        "surge_storm_surge_hazard",
+        ("StormSurgeHazard",),
+        "BREAKWATER_SURGE_BASE_URL",
+        "surge_hazard_query",
+        federation_key="id",
+    ),
+    DataLocation(
+        "ibtracs_storm_track_point",
+        ("StormTrackPoint",),
+        "BREAKWATER_IBTRACS_BASE_URL",
+        "ibtracs_storm_track_history",
+        federation_key="id",
+    ),
+    DataLocation(
+        "atlas14_rainfall_frequency",
+        ("RainfallFrequency",),
+        "BREAKWATER_ATLAS14_BASE_URL",
+        "atlas14_rainfall_frequency",
+        federation_key="id",
+    ),
 )

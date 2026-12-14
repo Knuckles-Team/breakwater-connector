@@ -53,4 +53,28 @@ SOURCES = (
         ontology_class="StormTrack",
         fields={"id": "id"},
     ),
+    source_meta(
+        tool="surge_hazard_query",
+        source_id="surge_storm_surge_hazard",
+        record_type="StormSurgeHazard",
+        id_field="id",
+        ontology_class="StormSurgeHazard",
+        fields={"id": "id"},
+    ),
+    source_meta(
+        tool="ibtracs_storm_track_history",
+        source_id="ibtracs_storm_track_point",
+        record_type="StormTrackPoint",
+        id_field="id",
+        ontology_class="StormTrackPoint",
+        fields={"id": "id"},
+    ),
+    source_meta(
+        tool="atlas14_rainfall_frequency",
+        source_id="atlas14_rainfall_frequency",
+        record_type="RainfallFrequency",
+        id_field="id",
+        ontology_class="RainfallFrequency",
+        fields={"id": "id"},
+    ),
 )

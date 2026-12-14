@@ -34,6 +34,10 @@ The SDK serves one tool per operation, named `<prefix>_<method>`, one prefix per
 | `fema_nfhl_flood_boundary_query` | Flood hazard boundary features (NFHL layer 27) |
 | `fema_nfhl_bfe_query` | Base flood elevation features (NFHL layer 16) |
 | `nhc_current_storms` | Currently active named storms |
+| `surge_hazard_query` | Storm surge hazard polygons of one StormSurgeRisk map layer (a hurricane category footprint) for a bounding box, with the surge height bounds per polygon |
+| `ibtracs_storm_track_history` | Best-track points of a storm (where SID) or a season (where SEASON) in time order, with wind speed and the distance to land fields |
+| `ibtracs_storm_season_index` | Distinct storm identifiers and names of one season |
+| `atlas14_rainfall_frequency` | Point precipitation frequency table (depth by duration and return period) for a latitude and longitude |
 
 ## Data sources
 
@@ -47,6 +51,9 @@ Declared in `breakwater_connector/connector_sources.py` and served as `connector
 | `tides_tide_observation` | `tides_datagetter` | `TideObservation` |
 | `fema_nfhl_flood_hazard_area` | `fema_nfhl_flood_boundary_query` | `FloodHazardArea` |
 | `nhc_storm_track` | `nhc_current_storms` | `StormTrack` |
+| `surge_storm_surge_hazard` | `surge_hazard_query` | `StormSurgeHazard` |
+| `ibtracs_storm_track_point` | `ibtracs_storm_track_history` | `StormTrackPoint` |
+| `atlas14_rainfall_frequency` | `atlas14_rainfall_frequency` | `RainfallFrequency` |
 
 ## Installation
 
@@ -67,6 +74,9 @@ For HTTP, `breakwater-connector --transport streamable-http --host 0.0.0.0 --por
 | `BREAKWATER_TIDES_BASE_URL` | Endpoint | The tides API base URL. |
 | `BREAKWATER_FEMA_BASE_URL` | Endpoint | The fema_nfhl API base URL. |
 | `BREAKWATER_NHC_BASE_URL` | Endpoint | The nhc API base URL. |
+| `BREAKWATER_SURGE_BASE_URL` | Endpoint | The surge API base URL. |
+| `BREAKWATER_IBTRACS_BASE_URL` | Endpoint | The ibtracs API base URL. |
+| `BREAKWATER_ATLAS14_BASE_URL` | Endpoint | The atlas14 API base URL. |
 
 Transport, auth, TLS profile, retries and credential rotation are SDK components; see the scion-sdk documentation for the inherited `SCION_*` and `MCP_*` variables.
 

@@ -38,3 +38,13 @@ Read before you change. Ask for approval before any write; delete only after the
 
 ## Nhc
 - `nhc_current_storms`: read. Currently active named storms.
+
+## Surge
+- `surge_hazard_query`: read. Storm surge hazard polygons of one StormSurgeRisk map layer (a hurricane category footprint) for a bounding box, with the surge height bounds per polygon.
+
+## Ibtracs
+- `ibtracs_storm_track_history`: read. Best-track points of a storm (where SID) or a season (where SEASON) in time order, with wind speed and the distance to land fields.
+- `ibtracs_storm_season_index`: read. Distinct storm identifiers and names of one season.
+
+## Atlas14
+- `atlas14_rainfall_frequency`: read. Point precipitation frequency table (depth by duration and return period) for a latitude and longitude.
