@@ -38,6 +38,7 @@
   "pytest.ini",
   "specs/README.md",
   "specs/breakwater-connector/checklists/requirements.md",
+  "specs/breakwater-connector/data-model.md",
   "specs/breakwater-connector/plan.md",
   "specs/breakwater-connector/quickstart.md",
   "specs/breakwater-connector/requirements.md",
