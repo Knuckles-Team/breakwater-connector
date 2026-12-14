@@ -1,0 +1,74 @@
+@prefix : <https://knuckles-team.github.io/ontology/connector/breakwater#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Breakwater classes. Every class extends the parents the declared catalog of the
+# pinned medulla release holds, through rdfs:subClassOf. The pack never imports
+# the parent ontology. The join properties carry the fleet joins the spec states.
+
+:NdbcObservation a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Ndbc Observation" ;
+    rdfs:comment "A ndbc observation record the connector serves." .
+
+:UsgsWaterObservation a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Usgs Water Observation" ;
+    rdfs:comment "A usgs water observation record the connector serves." .
+
+:UsgsOgcFeature a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Usgs Ogc Feature" ;
+    rdfs:comment "A usgs ogc feature record the connector serves." .
+
+:TideObservation a owl:Class ;
+    rdfs:subClassOf core:Observation, core:Concept ;
+    rdfs:label "Tide Observation" ;
+    rdfs:comment "A tide observation record the connector serves." .
+
+:FloodHazardArea a owl:Class ;
+    rdfs:subClassOf core:Region, core:Concept ;
+    rdfs:label "Flood Hazard Area" ;
+    rdfs:comment "A flood hazard area record the connector serves." .
+
+:StormTrack a owl:Class ;
+    rdfs:subClassOf core:Event, core:Concept ;
+    rdfs:label "Storm Track" ;
+    rdfs:comment "A storm track record the connector serves." .
+
+:floodZoneRegion a owl:ObjectProperty ;
+    rdfs:label "flood zone region" ;
+    rdfs:comment "Links a flood hazard area to the region it joins on." ;
+    rdfs:domain :FloodHazardArea ;
+    rdfs:range core:Region .
+
+:observationPlace a owl:ObjectProperty ;
+    rdfs:label "observation place" ;
+    rdfs:comment "Links a ndbc observation to the place it joins on." ;
+    rdfs:domain :NdbcObservation ;
+    rdfs:range core:Place .
+
+:gaugeRegion a owl:ObjectProperty ;
+    rdfs:label "gauge region" ;
+    rdfs:comment "Links a usgs water observation to the region it joins on." ;
+    rdfs:domain :UsgsWaterObservation ;
+    rdfs:range core:Region .
+
+:tideStationPlace a owl:ObjectProperty ;
+    rdfs:label "tide station place" ;
+    rdfs:comment "Links a tide observation to the place it joins on." ;
+    rdfs:domain :TideObservation ;
+    rdfs:range core:Place .
+
+:ogcFeatureRegion a owl:ObjectProperty ;
+    rdfs:label "ogc feature region" ;
+    rdfs:comment "Links a usgs ogc feature to the region it joins on." ;
+    rdfs:domain :UsgsOgcFeature ;
+    rdfs:range core:Region .
+
+:stormEventTrack a owl:ObjectProperty ;
+    rdfs:label "storm event track" ;
+    rdfs:comment "Links a storm track to the incident it joins on." ;
+    rdfs:domain :StormTrack ;
+    rdfs:range core:Incident .
